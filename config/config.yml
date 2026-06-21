@@ -1,0 +1,21 @@
+app:
+  name: CurrencyExchangeApp
+  port: 3000
+
+database:
+  dsn: "root:123456@tcp(127.0.0.1:3306)/test?charset=utf8mb4&parseTime=True&loc=Local"
+  MaxIdleConns: 11
+  MaxOpenConns: 114
+
+redis:
+  addr: "127.0.0.1:6379"
+  password: ""
+  db: 0
+
+jwt:
+  secret: "interview-demo-secret"
+  expireHours: 72
+
+query:
+  defaultPageSize: 10
+  maxPageSize: 50
