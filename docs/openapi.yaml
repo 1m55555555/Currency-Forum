@@ -1,0 +1,482 @@
+openapi: 3.0.3
+info:
+  title: Currency Forum API
+  version: 1.0.0
+  description: API documentation for the Go currency forum backend.
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: Health
+  - name: Auth
+  - name: Articles
+  - name: Exchange Rates
+paths:
+  /healthz:
+    get:
+      tags: [Health]
+      summary: Check service and dependency health
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: One or more dependencies are unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthRequest"
+            example:
+              username: demo_user
+              password: demo123456
+      responses:
+        "201":
+          description: Registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          description: Username already exists
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login and receive a JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthRequest"
+            example:
+              username: demo_user
+              password: demo123456
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: Invalid username or password
+
+  /api/articles:
+    get:
+      tags: [Articles]
+      summary: List articles
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - name: keyword
+          in: query
+          schema:
+            type: string
+        - name: author
+          in: query
+          schema:
+            type: string
+        - name: baseCurrency
+          in: query
+          schema:
+            type: string
+            example: USD
+        - name: quoteCurrency
+          in: query
+          schema:
+            type: string
+            example: CNY
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [newest, popular, oldest]
+            default: newest
+      responses:
+        "200":
+          description: Article list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArticleListResponse"
+    post:
+      tags: [Articles]
+      summary: Create an article
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateArticleRequest"
+            example:
+              title: USD CNY short term view
+              preview: A short note about USD/CNY movement.
+              content: USD/CNY remains sensitive to policy signals and market liquidity.
+              baseCurrency: USD
+              quoteCurrency: CNY
+              status: published
+      responses:
+        "201":
+          description: Created article
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/articles/{id}:
+    get:
+      tags: [Articles]
+      summary: Get article detail
+      parameters:
+        - $ref: "#/components/parameters/ArticleID"
+      responses:
+        "200":
+          description: Article detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/articles/{id}/like:
+    get:
+      tags: [Articles]
+      summary: Get article like count
+      parameters:
+        - $ref: "#/components/parameters/ArticleID"
+      responses:
+        "200":
+          description: Like count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  likes:
+                    type: integer
+                    format: int64
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [Articles]
+      summary: Like an article
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ArticleID"
+      responses:
+        "200":
+          description: Like result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: like success
+                  likes:
+                    type: integer
+                    format: int64
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/exchangeRates:
+    get:
+      tags: [Exchange Rates]
+      summary: List exchange rates
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - name: baseCurrency
+          in: query
+          schema:
+            type: string
+            example: USD
+        - name: quoteCurrency
+          in: query
+          schema:
+            type: string
+            example: CNY
+        - name: source
+          in: query
+          schema:
+            type: string
+            example: manual
+        - name: latestOnly
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Exchange rate list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExchangeRateListResponse"
+    post:
+      tags: [Exchange Rates]
+      summary: Create an exchange rate
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExchangeRateRequest"
+            example:
+              baseCurrency: USD
+              quoteCurrency: CNY
+              rate: 7.2301
+              source: manual
+      responses:
+        "201":
+          description: Created exchange rate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExchangeRate"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+        minimum: 1
+    Size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        default: 10
+        minimum: 1
+        maximum: 50
+    ArticleID:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthorized:
+      description: Missing or invalid JWT token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    AuthRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 64
+        password:
+          type: string
+          minLength: 6
+          maxLength: 64
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        db:
+          type: string
+          example: up
+        redis:
+          type: string
+          example: up
+    CreateArticleRequest:
+      type: object
+      required: [title, content, preview, baseCurrency, quoteCurrency]
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 120
+        content:
+          type: string
+          minLength: 10
+        preview:
+          type: string
+          minLength: 5
+          maxLength: 255
+        baseCurrency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        quoteCurrency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        status:
+          type: string
+          enum: [published, draft]
+          default: published
+    Article:
+      type: object
+      properties:
+        ID:
+          type: integer
+        CreatedAt:
+          type: string
+          format: date-time
+        UpdatedAt:
+          type: string
+          format: date-time
+        title:
+          type: string
+        content:
+          type: string
+        preview:
+          type: string
+        baseCurrency:
+          type: string
+        quoteCurrency:
+          type: string
+        status:
+          type: string
+        likesCount:
+          type: integer
+          format: int64
+        authorId:
+          type: integer
+    CreateExchangeRateRequest:
+      type: object
+      required: [baseCurrency, quoteCurrency, rate]
+      properties:
+        baseCurrency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        quoteCurrency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        rate:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        source:
+          type: string
+          default: manual
+    ExchangeRate:
+      type: object
+      properties:
+        ID:
+          type: integer
+        CreatedAt:
+          type: string
+          format: date-time
+        UpdatedAt:
+          type: string
+          format: date-time
+        baseCurrency:
+          type: string
+        quoteCurrency:
+          type: string
+        rate:
+          type: number
+        source:
+          type: string
+        capturedAt:
+          type: string
+          format: date-time
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        size:
+          type: integer
+        total:
+          type: integer
+          format: int64
+    ArticleListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Article"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+    ExchangeRateListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExchangeRate"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string

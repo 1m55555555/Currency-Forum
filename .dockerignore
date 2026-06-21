@@ -1,0 +1,11 @@
+.git
+.gocache
+.agents
+.codex
+tmp
+*.exe
+*.log
+*.out
+*.test
+Dockerfile
+docker-compose.yml
