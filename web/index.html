@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Currency Forum Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/web/style.css" />
+  </head>
+  <body>
+    <div class="bg-glow"></div>
+    <main class="shell">
+      <header class="topbar card">
+        <div>
+          <p class="kicker">Go Backend Demo</p>
+          <h1>Currency Forum Dashboard</h1>
+          <p class="desc">认证、发帖、点赞、汇率追踪与分页筛选一体化演示面板</p>
+        </div>
+        <div class="status-grid">
+          <div class="status-item">
+            <span class="label">认证状态</span>
+            <strong id="auth-state">未登录</strong>
+          </div>
+          <div class="status-item">
+            <span class="label">文章总数</span>
+            <strong id="article-count">0</strong>
+          </div>
+          <div class="status-item">
+            <span class="label">汇率总数</span>
+            <strong id="rate-count">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="layout">
+        <aside class="left-col">
+          <article class="card">
+            <h2>用户认证</h2>
+            <div class="input-group">
+              <label>用户名</label>
+              <input id="username" placeholder="输入用户名" />
+            </div>
+            <div class="input-group">
+              <label>密码</label>
+              <input id="password" type="password" placeholder="输入密码" />
+            </div>
+            <div class="actions">
+              <button id="btn-register" class="btn">注册</button>
+              <button id="btn-login" class="btn btn-accent">登录</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2>发布文章</h2>
+            <div class="row">
+              <div class="input-group">
+                <label>基础货币</label>
+                <input id="article-base-currency" placeholder="USD" />
+              </div>
+              <div class="input-group">
+                <label>计价货币</label>
+                <input id="article-quote-currency" placeholder="CNY" />
+              </div>
+            </div>
+            <div class="input-group">
+              <label>标题</label>
+              <input id="article-title" placeholder="例如：美元兑人民币短线观察" />
+            </div>
+            <div class="input-group">
+              <label>摘要</label>
+              <textarea id="article-preview" placeholder="用一句话总结文章价值"></textarea>
+            </div>
+            <div class="input-group">
+              <label>正文</label>
+              <textarea id="article-content" placeholder="输入正文内容"></textarea>
+            </div>
+            <button id="btn-create-article" class="btn btn-accent">发布文章</button>
+          </article>
+
+          <article class="card">
+            <h2>新增汇率</h2>
+            <div class="row">
+              <div class="input-group">
+                <label>基础货币</label>
+                <input id="base-currency" placeholder="USD" />
+              </div>
+              <div class="input-group">
+                <label>计价货币</label>
+                <input id="quote-currency" placeholder="CNY" />
+              </div>
+            </div>
+            <div class="input-group">
+              <label>汇率</label>
+              <input id="rate" type="number" step="0.0001" placeholder="7.2301" />
+            </div>
+            <div class="input-group">
+              <label>来源</label>
+              <input id="rate-source" placeholder="manual" />
+            </div>
+            <div class="actions">
+              <button id="btn-create-rate" class="btn">提交汇率</button>
+              <button id="btn-load-rate" class="btn btn-ghost">刷新汇率</button>
+            </div>
+          </article>
+        </aside>
+
+        <section class="right-col">
+          <article class="card">
+            <div class="section-head">
+              <h2>文章列表</h2>
+              <button id="btn-load-articles" class="btn btn-ghost">刷新列表</button>
+            </div>
+            <div class="row">
+              <div class="input-group">
+                <label>关键词</label>
+                <input id="article-keyword" placeholder="标题 / 摘要 / 正文" />
+              </div>
+              <div class="input-group">
+                <label>作者</label>
+                <input id="article-author" placeholder="按作者过滤" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="input-group">
+                <label>基础货币</label>
+                <input id="article-filter-base" placeholder="USD" />
+              </div>
+              <div class="input-group">
+                <label>计价货币</label>
+                <input id="article-filter-quote" placeholder="CNY" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="input-group">
+                <label>排序</label>
+                <select id="article-sort">
+                  <option value="newest">最新</option>
+                  <option value="popular">最热</option>
+                  <option value="oldest">最早</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>每页条数</label>
+                <input id="article-size" type="number" value="10" />
+              </div>
+            </div>
+            <div class="actions pager">
+              <button id="btn-article-prev" class="btn btn-ghost">上一页</button>
+              <span id="article-page-label">第 1 页</span>
+              <button id="btn-article-next" class="btn btn-ghost">下一页</button>
+            </div>
+            <ul id="article-list" class="list"></ul>
+          </article>
+
+          <article class="card">
+            <h2>文章详情与点赞</h2>
+            <div class="actions detail-actions">
+              <input id="detail-id" placeholder="输入文章 ID" />
+              <button id="btn-load-detail" class="btn">查询详情</button>
+              <button id="btn-like" class="btn btn-accent">点赞</button>
+              <button id="btn-like-count" class="btn btn-ghost">点赞数</button>
+            </div>
+            <pre id="detail-box" class="panel"></pre>
+          </article>
+
+          <article class="card">
+            <div class="section-head">
+              <h2>汇率列表</h2>
+              <button id="btn-load-rates" class="btn btn-ghost">刷新汇率</button>
+            </div>
+            <div class="row">
+              <div class="input-group">
+                <label>基础货币</label>
+                <input id="rate-filter-base" placeholder="USD" />
+              </div>
+              <div class="input-group">
+                <label>计价货币</label>
+                <input id="rate-filter-quote" placeholder="CNY" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="input-group">
+                <label>来源</label>
+                <input id="rate-filter-source" placeholder="manual" />
+              </div>
+              <div class="input-group checkbox-group">
+                <label>
+                  <input id="rate-latest-only" type="checkbox" />
+                  仅看每个币种对最新值
+                </label>
+              </div>
+            </div>
+            <div class="actions pager">
+              <button id="btn-rate-prev" class="btn btn-ghost">上一页</button>
+              <span id="rate-page-label">第 1 页</span>
+              <button id="btn-rate-next" class="btn btn-ghost">下一页</button>
+            </div>
+            <ul id="rate-list" class="list list-compact"></ul>
+          </article>
+
+          <article class="card">
+            <h2>请求日志</h2>
+            <pre id="log-box" class="panel panel-log"></pre>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <div id="toast" class="toast"></div>
+    <script src="/web/app.js"></script>
+  </body>
+</html>
